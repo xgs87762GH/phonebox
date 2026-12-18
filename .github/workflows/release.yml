@@ -61,6 +61,7 @@ jobs:
 
   apk:
     needs: version
+    if: ${{ !cancelled() && needs.version.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -107,6 +108,7 @@ jobs:
 
   agent:
     needs: version
+    if: ${{ !cancelled() && needs.version.result == 'success' }}
     strategy:
       matrix:
         include:
@@ -224,6 +226,7 @@ jobs:
 
   publish:
     needs: [version, apk, agent]
+    if: ${{ !cancelled() && needs.version.result == 'success' && needs.apk.result == 'success' && needs.agent.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
