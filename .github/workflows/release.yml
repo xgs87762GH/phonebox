@@ -20,6 +20,10 @@ on:
         description: Create the release as a draft
         type: boolean
         default: true
+      skip_checks:
+        description: Skip CI checks and release-agent unit tests (build and smoke tests still run)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -30,10 +34,12 @@ concurrency:
 
 jobs:
   checks:
+    if: ${{ !inputs.skip_checks }}
     uses: ./.github/workflows/build.yml
 
   version:
     needs: checks
+    if: ${{ !cancelled() && (inputs.skip_checks || needs.checks.result == 'success') }}
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.v.outputs.version }}
@@ -118,6 +124,7 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - name: Unit tests
+        if: ${{ !inputs.skip_checks }}
         run: dotnet test agent/PhoneBox.Agent.Tests --nologo
       # Self-contained single file: no .NET runtime to install. Not compressed (the zip is barely smaller and a
       # compressed bundle costs about 90 MB more memory in a process that runs all day); native libraries stay
