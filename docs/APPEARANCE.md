@@ -172,6 +172,24 @@ glass, sheen and shadows are replaced by a solid card with a plain border.
 
 The screenshots use the web demo's sample data.
 
+## Bento theme
+
+**Settings › Display › Theme › Bento** and **Bento dark** are the Daylight Bento themes; Bento is the default for a
+new configuration. The settings page uses the same palette. On the panel, Bento starts from the complete light (white)
+or dark (default) surface theme and adds the Bento look on top, so widgets, permission prompts, sheets and page changes
+keep their existing light/dark behaviour.
+
+- **Surfaces:** cards use a larger corner radius and a soft shadow, shortcut keys get softer rounded surfaces, and the
+  page dots sit in a floating dock. The Bento metric colours are blue for CPU, coral for GPU, green for memory and
+  violet for the network.
+- **Accent:** Bento uses its blue until you choose another accent colour; like Instrument and Terminal, the stock teal
+  is treated as no custom accent.
+- **Follow system:** the system option follows Bento light or Bento dark. **Default**, **White** and the other themes
+  stay available as explicit choices.
+- **Settings:** the settings page uses the same design tokens in its light and dark palettes. On Pages, the page
+  chips run across the top and the inspector and widget list are stacked in a right-hand rail.
+- **Share a tab:** the agent's Share a tab page uses the same tokens in its light and dark palettes.
+
 ## Wallpaper
 
 **Settings › Display › Wallpaper** puts a picture of your own (JPEG, PNG or WEBP, up to 4 MB) behind every page.

@@ -1,6 +1,10 @@
 const { test, expect } = require('@playwright/test');
 
 const bg = (page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+const colours = (page) => page.evaluate(() => ({
+  accent: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),
+  ambient: getComputedStyle(document.documentElement).getPropertyValue('--ambient').trim(),
+}));
 const LIGHT = 'rgb(244, 245, 247)';
 const DARK = 'rgb(12, 14, 18)';
 
@@ -43,22 +47,30 @@ test('Follow system clears the choice', async ({ page }) => {
   expect(await page.evaluate(() => localStorage.getItem('pb-color-scheme'))).toBeNull();
 });
 
-// The phone panel: the Theme "Follow system" choice picks White in light mode and the default dark theme otherwise.
+// The phone panel: the Theme "Follow system" choice picks Bento through the White/default base themes.
 for (const [scheme, theme] of [['light', 'white'], ['dark', 'default']]) {
   test(`the panel's Follow system theme is ${theme} when the system is ${scheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme });
     await page.goto('/panel/style.css');
     await page.evaluate(() => {
       localStorage.clear();
-      localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [], display: { idleReturnSec: 0, theme: 'system' },
+      localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [], display: { idleReturnSec: 0, theme: 'system', artTint: 'off' },
         pages: [{ id: 'p', title: 'P', widgets: [{ id: 'note', type: 'note', x: 0, y: 0, w: 6, h: 6, options: { text: 'Hi' } }] }] }));
     });
     await page.goto('/panel/');
     await expect(page.locator('.w-note').first()).toBeVisible();
     await expect(page.locator('body')).toHaveAttribute('data-theme', theme);
+    await expect(page.locator('body')).toHaveAttribute('data-look', scheme === 'light' ? 'bento' : 'bento-dark');
+    expect(await colours(page)).toEqual(scheme === 'light'
+      ? { accent: 'rgb(59, 108, 246)', ambient: '59, 108, 246' }
+      : { accent: 'rgb(126, 160, 255)', ambient: '126, 160, 255' });
     // and it follows the system while the panel is open
     await page.emulateMedia({ colorScheme: scheme === 'light' ? 'dark' : 'light' });
     await expect(page.locator('body')).toHaveAttribute('data-theme', scheme === 'light' ? 'default' : 'white');
+    await expect(page.locator('body')).toHaveAttribute('data-look', scheme === 'light' ? 'bento-dark' : 'bento');
+    expect(await colours(page)).toEqual(scheme === 'light'
+      ? { accent: 'rgb(126, 160, 255)', ambient: '126, 160, 255' }
+      : { accent: 'rgb(59, 108, 246)', ambient: '59, 108, 246' });
   });
 }
 
@@ -74,7 +86,7 @@ async function openPanel(page, { theme, media = 'dark', native, widgets }) {
   }
   await page.goto('/panel/style.css');
   await page.evaluate((config) => { localStorage.clear(); localStorage.setItem('pb-demo-config', JSON.stringify(config)); }, {
-    night: { enabled: false }, shortcuts: [], display: { idleReturnSec: 0, theme },
+    night: { enabled: false }, shortcuts: [], display: { idleReturnSec: 0, theme, artTint: 'off' },
     pages: [{ id: 'p', title: 'P', widgets: widgets || [{ id: 'note', type: 'note', x: 0, y: 0, w: 6, h: 6, options: { text: 'Hi' } }] }],
   });
   await page.goto('/panel/');
@@ -86,8 +98,16 @@ for (const [native, media, first, second] of [['light', 'dark', 'white', 'defaul
   test(`in the Android app the phone's ${native} setting wins over a ${media} media query`, async ({ page }) => {
     await openPanel(page, { theme: 'system', media, native });
     await expect(page.locator('body')).toHaveAttribute('data-theme', first);
+    await expect(page.locator('body')).toHaveAttribute('data-look', native === 'light' ? 'bento' : 'bento-dark');
+    expect(await colours(page)).toEqual(native === 'light'
+      ? { accent: 'rgb(59, 108, 246)', ambient: '59, 108, 246' }
+      : { accent: 'rgb(126, 160, 255)', ambient: '126, 160, 255' });
     await setPhone(page, native === 'light' ? 'dark' : 'light');
     await expect(page.locator('body')).toHaveAttribute('data-theme', second);
+    await expect(page.locator('body')).toHaveAttribute('data-look', native === 'light' ? 'bento-dark' : 'bento');
+    expect(await colours(page)).toEqual(native === 'light'
+      ? { accent: 'rgb(126, 160, 255)', ambient: '126, 160, 255' }
+      : { accent: 'rgb(59, 108, 246)', ambient: '59, 108, 246' });
   });
 }
 
@@ -95,9 +115,11 @@ for (const theme of ['default', 'amoled', 'white', 'neumorphism', 'depth']) {
   test(`the explicit ${theme} theme ignores the phone's setting`, async ({ page }) => {
     await openPanel(page, { theme, media: 'light', native: 'light' });
     await expect(page.locator('body')).toHaveAttribute('data-theme', theme);
+    expect(await page.locator('body').getAttribute('data-look')).toBeNull();
     await setPhone(page, 'dark');
     await page.emulateMedia({ colorScheme: 'dark' });
     await expect(page.locator('body')).toHaveAttribute('data-theme', theme);
+    expect(await page.locator('body').getAttribute('data-look')).toBeNull();
   });
 }
 
@@ -122,13 +144,13 @@ test('a system theme change repaints the widgets in place', async ({ page }) => 
     };
   });
   const dark = await colors();
-  expect(dark).toMatchObject({ meters: '#a78bfa', stat: '#a78bfa', gauge: '#a78bfa', chart: '#a78bfa', gpu: '#84cc16', stacked: '#a78bfa' });
+  expect(dark).toMatchObject({ meters: '#39d98a', stat: '#39d98a', gauge: '#39d98a', chart: '#39d98a', gpu: '#ff9a7a', stacked: '#39d98a' });
   await page.evaluate(() => { window.__widgets = [...document.querySelectorAll('#pager .w')]; });
 
   await setPhone(page, 'light');
   await expect(page.locator('body')).toHaveAttribute('data-theme', 'white');
   const light = await colors();
-  expect(light).toMatchObject({ meters: '#6740a2', stat: '#6740a2', gauge: '#6740a2', chart: '#6740a2', gpu: '#4a6810', stacked: '#6740a2' });
+  expect(light).toMatchObject({ meters: '#15803d', stat: '#15803d', gauge: '#15803d', chart: '#15803d', gpu: '#c2410c', stacked: '#15803d' });
   expect(light.ring).not.toBe(dark.ring);
   expect(light.quotas).not.toBe(dark.quotas);
   // the same elements: nothing was rebuilt, not even by the next layout pass (a settings reload runs one)

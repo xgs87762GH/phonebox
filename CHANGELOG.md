@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.11.8 — 2026-12-18
+
+- **Daylight Bento redesign**: the settings page, the phone/browser panel and the Share a tab page use a new light and dark Bento surface set. Bento is the default for new configurations and Follow system picks Bento light or dark; saved legacy themes stay as they are. Cards get larger rounded corners and soft shadows, page dots sit in a floating dock, and shortcut keys get softer rounded surfaces. Bento's blue accent is used unless another accent colour is chosen. In **Pages** the page chips run across the top of the editor and the inspector and widget list are stacked in a right-hand rail; the page help text follows those positions in all 25 languages.
+
 - **Listen to PC audio on Linux: silence the computer speakers (#1727)**: a new option on the Now playing widget's Listen switch, off by default, that mutes the computer's speakers while the phone listens and restores them after. When the capture tools (`pactl`, `parec`) are missing, Listen answers with a clear error and leaves the speakers alone.
 
 - **AI quotas: the other accounts of API-key plans (#1711)**: Settings › AI quotas can hold several accounts per plan read with an API key (Z.ai, Ollama, MiniMax), each shown as its own quota. Keys are write-only, never move to another provider and never fall back to the environment for an extra account.

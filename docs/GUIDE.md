@@ -667,7 +667,7 @@ matches inside those areas, and opening a setting by its link expands its area. 
 section.
 
 - **Setup guide**: on a computer with no phone connected yet and the shipped pages, a **Set up PhoneBox** card sits above
-  the page tabs: connect the phone (the USB state live, or **Turn on Wi-Fi pairing**, which asks first, then switches
+  the page strip: connect the phone (the USB state live, or **Turn on Wi-Fi pairing**, which asks first, then switches
   Wi-Fi on, saves, restarts the agent and opens the pairing codes), pick a **look** and your city, then **Save and open
   on phone**. A look is a short list of the templates below: it switches on its pages, adds the ones you do not have yet
   (once, never a second copy) and switches the others off. Nothing is deleted, so another look or **Keep the standard
@@ -683,10 +683,12 @@ section.
   spot, or drag it onto the canvas to place it on the cell you drop it on (it moves in at an edge, shrinks toward its
   minimum size when it has to, and is refused on a taken cell). `/` jumps to the search; the arrow keys move over the list.
   Drop a widget onto another of the same size to swap their positions.
-  The canvas comes first: above it a single row holds the page's icon, name, **Shown** and **Home page**, and **Page settings**
-  opens the rest (move the page, **Replace with template**, duplicate, export, **Clear**, delete, **Back home after**, the
-  photo background and the page appearance). Below the canvas the inspector and the widget list sit side by side, the list
-  staying in view next to a long inspector. The page tabs scroll in their own box when there are many.
+  The page chips run across the top of the editor and scroll in their own strip; **Export**, **Import** and **New page**
+  stay at its right edge. Below them the canvas sits on the left; above it a single row holds the page's icon, name,
+  **Shown** and **Home page**, and **Page settings** opens the rest (move the page, **Replace with template**,
+  duplicate, export, **Clear**, delete, **Back home after**, the photo background and the page appearance). The
+  inspector and the widget list sit one above the other in the right-hand rail; the rail scrolls when the inspector
+  is long, so the widget list stays reachable.
   **Landscape** and **Upright** switch the canvas between the two ways the phone can be held. Upright, a page is
   packed automatically from its landscape layout, as the panel does it; move or resize a widget there and the page
   gets an upright layout of its own (6 × 12), which a phone or tablet held upright uses as it is. In a custom

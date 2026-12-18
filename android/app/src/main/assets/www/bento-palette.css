@@ -1,0 +1,106 @@
+/*
+ * DayLight Bento design tokens.
+ *
+ * Raw palette and shape values are shared by the settings page (settings-bento.css) and the panel's Bento
+ * theme (theme-bento.css). UI-specific files map these tokens onto their own CSS variables, so screens can
+ * keep their existing class names and component contracts.
+ *
+ * Keep this file dependency-free. Older Android WebViews (Chromium 80) are a supported panel target, so the
+ * values here are plain hex / rgb() colours and lengths; themes provide their own fallbacks where needed.
+ */
+:root {
+  /* typography and shape */
+  --bento-font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --bento-font-display: "Segoe UI Variable Display", "SF Pro Display", "Segoe UI", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --bento-radius-card: 22px;
+  --bento-radius-control: 12px;
+  --bento-radius-pill: 999px;
+
+  /* light palette */
+  --bento-light-bg: #f4f5f7;
+  --bento-light-panel: #ffffff;
+  --bento-light-panel-2: #f7f9fd;
+  --bento-light-line: #e3e8f1;
+  --bento-light-line-strong: #cdd6e5;
+  --bento-light-text: #101828;
+  --bento-light-muted: #667085;
+  --bento-light-dim: #748094;
+  --bento-light-accent: #3b6cf6;
+  --bento-light-accent-strong: #2f5ef2;
+  --bento-light-accent-soft: #eef4ff;
+  --bento-light-accent-ink: #ffffff;
+  --bento-light-ok: #0f7a4a;
+  --bento-light-warn: #b45309;
+  --bento-light-danger: #c0262f;
+  /* Panel metric inks. The panel uses these for small labels as well as graph fills, so the light set is deeper
+     than the preview tones to keep text readable on white and on the soft panel background. */
+  --bento-light-metric-cpu: #2563eb;
+  --bento-light-metric-gpu: #c2410c;
+  --bento-light-metric-ram: #15803d;
+  --bento-light-metric-swap: #be185d;
+  --bento-light-metric-net: #7c3aed;
+  --bento-light-metric-up: #1d4ed8;
+  --bento-light-metric-info: #1d4ed8;
+  --bento-light-metric-ping: #0e7490;
+  --bento-light-metric-gputemp: #c2410c;
+  --bento-light-metric-hotspot: #b91c1c;
+  --bento-light-metric-gpupower: #b45309;
+  --bento-light-metric-gpuclock: #7c3aed;
+  --bento-light-metric-cputemp: #be123c;
+  --bento-light-metric-cpupower: #15803d;
+  --bento-light-glow-a: #e9f0ff;
+  --bento-light-glow-b: #fff0e8;
+  --bento-light-shadow: 0 14px 36px rgba(16, 24, 40, .07);
+  --bento-light-shadow-sm: 0 6px 16px rgba(16, 24, 40, .06);
+  --bento-light-bezel: #ffffff;
+  --bento-light-bezel-line: #d8e1f0;
+  --bento-light-canvas: #f2f6fd;
+  --bento-light-cell: rgba(59, 108, 246, .07);
+  --bento-light-tile: #ffffff;
+  --bento-light-tile-line: #dbe4f2;
+  --bento-light-thumb-bg: #eef3fb;
+  --bento-light-thumb-tile: #ffffff;
+
+  /* dark palette */
+  --bento-dark-bg: #0c0e12;
+  --bento-dark-panel: #14171d;
+  --bento-dark-panel-2: #1a1e25;
+  --bento-dark-line: #262b34;
+  --bento-dark-line-strong: #394151;
+  --bento-dark-text: #eef2f6;
+  --bento-dark-muted: #94a0b2;
+  --bento-dark-dim: #687386;
+  --bento-dark-accent: #7ea0ff;
+  --bento-dark-accent-strong: #97b3ff;
+  --bento-dark-accent-soft: rgba(126, 160, 255, .16);
+  --bento-dark-accent-ink: #081022;
+  --bento-dark-ok: #35d18b;
+  --bento-dark-warn: #f5b642;
+  --bento-dark-danger: #ff7b7b;
+  --bento-dark-metric-cpu: #7ea0ff;
+  --bento-dark-metric-gpu: #ff9a7a;
+  --bento-dark-metric-ram: #39d98a;
+  --bento-dark-metric-swap: #e879f9;
+  --bento-dark-metric-net: #c4a1ff;
+  --bento-dark-metric-up: #8fb0ff;
+  --bento-dark-metric-info: #7ea0ff;
+  --bento-dark-metric-ping: #5cc8ff;
+  --bento-dark-metric-gputemp: #ffa94d;
+  --bento-dark-metric-hotspot: #ff7b7b;
+  --bento-dark-metric-gpupower: #f5b642;
+  --bento-dark-metric-gpuclock: #c4a1ff;
+  --bento-dark-metric-cputemp: #ff8fa3;
+  --bento-dark-metric-cpupower: #b8f26b;
+  --bento-dark-glow-a: #15213c;
+  --bento-dark-glow-b: #2a1c1a;
+  --bento-dark-shadow: 0 16px 42px rgba(0, 0, 0, .32);
+  --bento-dark-shadow-sm: 0 6px 18px rgba(0, 0, 0, .24);
+  --bento-dark-bezel: #090b0f;
+  --bento-dark-bezel-line: #262f3e;
+  --bento-dark-canvas: #090b10;
+  --bento-dark-cell: rgba(255, 255, 255, .04);
+  --bento-dark-tile: #10141b;
+  --bento-dark-tile-line: #242b37;
+  --bento-dark-thumb-bg: #090b10;
+  --bento-dark-thumb-tile: #151a22;
+}

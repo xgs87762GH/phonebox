@@ -168,7 +168,16 @@ test('in Settings a tile card is neutral like the key on the phone, and a plain 
   await expect(card).toHaveClass(/\bk-tile\b/);
   const tile = await look();
   expect(tile.bg).not.toBe(plain.bg);
-  expect(tile.border).toBe('rgba(255, 255, 255, 0.1)');
+  expect(tile.border).not.toBe(plain.border);
+  const line = await page.evaluate(() => {
+    const probe = document.createElement('div');
+    probe.style.borderTopColor = 'var(--line)';
+    document.body.append(probe);
+    const color = getComputedStyle(probe).borderTopColor;
+    probe.remove();
+    return color;
+  });
+  expect(tile.border).toBe(line);
   await card.click();
   await style.getByRole('button', { name: 'Plain' }).click();
   await expect(card).not.toHaveClass(/k-tile/);

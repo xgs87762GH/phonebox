@@ -1,14 +1,19 @@
 name: release
 
 # Builds every release artifact on GitHub's runners and publishes them with checksums as a GitHub release.
-# scripts/release.ps1 dispatches this workflow. Start it from Actions › release › Run workflow after bumping the version.
+# scripts/release.ps1 dispatches this workflow. Pushing a version tag `v<version>` also starts it; a manual
+# dispatch is still useful to prepare a draft.
 #
-# The APK must be signed with the same key as the app already on the phones, or Android refuses the update. Add the
-# key as repository secrets: PHONEBOX_KEYSTORE_BASE64 (base64 of the .jks / .keystore file), PHONEBOX_STORE_PASSWORD,
-# PHONEBOX_KEY_ALIAS and PHONEBOX_KEY_PASSWORD. Without them the workflow stops before publishing anything.
-# The macOS agent is signed with PhoneBox's own certificate, MACOS_SIGNING_P12_BASE64 and MACOS_SIGNING_P12_PASSWORD
-# (tools/make-macos-signing-cert.sh); without them the workflow stops too.
+# The APK is signed with the same key as the app already on the phones when the Android signing secrets are
+# configured: PHONEBOX_KEYSTORE_BASE64 (base64 of the .jks / .keystore file), PHONEBOX_STORE_PASSWORD,
+# PHONEBOX_KEY_ALIAS and PHONEBOX_KEY_PASSWORD. Without them, the release still builds using the runner's debug
+# key; such an APK cannot update an app signed by another key. To keep the update path, configure all four secrets.
+# The macOS agent is signed with PhoneBox's own certificate when MACOS_SIGNING_P12_BASE64 and
+# MACOS_SIGNING_P12_PASSWORD (tools/make-macos-signing-cert.sh) are configured; otherwise it uses a throwaway
+# certificate, so macOS asks for Accessibility again after an update.
 on:
+  push:
+    tags: ['v*']
   workflow_dispatch:
     inputs:
       draft:
@@ -39,7 +44,11 @@ jobs:
         run: |
           v=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' agent/PhoneBox.Agent/PhoneBox.Agent.csproj | head -n1)
           grep -q "versionName = \"$v\"" android/app/build.gradle.kts || { echo "::error::android versionName does not match $v"; exit 1; }
-          if git ls-remote --exit-code --tags origin "refs/tags/v$v" >/dev/null; then echo "::error::v$v is already released; bump the version first"; exit 1; fi
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            [ "$GITHUB_REF_NAME" = "v$v" ] || { echo "::error::tag $GITHUB_REF_NAME does not match version $v"; exit 1; }
+          elif git ls-remote --exit-code --tags origin "refs/tags/v$v" >/dev/null; then
+            echo "::error::v$v is already released; bump the version first"; exit 1
+          fi
           echo "version=$v" >> "$GITHUB_OUTPUT"
       - name: Check release metadata
         run: python3 tools/check-release.py
@@ -54,19 +63,29 @@ jobs:
           distribution: temurin
           java-version: 17
           cache: gradle
-      - name: Signing key
+      - name: Configure Android signing
+        id: signing
         env:
           KEYSTORE: ${{ secrets.PHONEBOX_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.PHONEBOX_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.PHONEBOX_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.PHONEBOX_KEY_PASSWORD }}
         run: |
-          if [ -z "$KEYSTORE" ]; then echo "::error::add the PHONEBOX_KEYSTORE_BASE64 secret (see the top of release.yml)"; exit 1; fi
+          if [ -z "$KEYSTORE" ]; then
+            echo "::warning::PHONEBOX_KEYSTORE_BASE64 is not set; the release APK will be signed with this runner's debug key and cannot update an app signed by another key"
+            echo "mode=debug" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          {
+            echo "PHONEBOX_STORE_FILE=$RUNNER_TEMP/release.keystore"
+            echo "PHONEBOX_STORE_PASSWORD=$STORE_PASSWORD"
+            echo "PHONEBOX_KEY_ALIAS=$KEY_ALIAS"
+            echo "PHONEBOX_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+          echo "mode=release" >> "$GITHUB_OUTPUT"
       - name: Build the release APK
         working-directory: android
-        env:
-          PHONEBOX_STORE_FILE: ${{ runner.temp }}/release.keystore
-          PHONEBOX_STORE_PASSWORD: ${{ secrets.PHONEBOX_STORE_PASSWORD }}
-          PHONEBOX_KEY_ALIAS: ${{ secrets.PHONEBOX_KEY_ALIAS }}
-          PHONEBOX_KEY_PASSWORD: ${{ secrets.PHONEBOX_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --console=plain
@@ -108,15 +127,37 @@ jobs:
       - name: Publish (self-contained, single file)
         run: dotnet publish agent/PhoneBox.Agent -c Release -f ${{ matrix.tfm }} -r ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -o out --nologo
       # PhoneBox's own certificate (tools/make-macos-signing-cert.sh): every release has the same designated
-      # requirement, so macOS keeps the Accessibility permission across updates (#269). Without the secrets the release
-      # stops: an ad hoc signature would make every Mac lose the permission again.
+      # requirement, so macOS keeps the Accessibility permission across updates (#269). Without the secrets a
+      # throwaway certificate keeps the zip and DMG internally consistent, but each release gets a new identity.
+      - name: Prepare macOS signing
+        id: macsign
+        if: startsWith(matrix.rid, 'osx-')
+        shell: bash
+        env:
+          P12_BASE64: ${{ secrets.MACOS_SIGNING_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.MACOS_SIGNING_P12_PASSWORD }}
+        run: |
+          if [ -n "$P12_BASE64" ] && [ -n "$P12_PASSWORD" ]; then
+            echo "p12=$P12_BASE64" >> "$GITHUB_OUTPUT"
+            echo "password=$P12_PASSWORD" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "::warning::MACOS_SIGNING_P12_BASE64/MACOS_SIGNING_P12_PASSWORD are not set; using a throwaway signing certificate"
+          bash tools/make-macos-signing-cert.sh --out "$RUNNER_TEMP/cert"
+          password="$(cat "$RUNNER_TEMP/cert/phonebox-macos-signing.password")"
+          echo "::add-mask::$password"
+          {
+            echo "p12=$(base64 < "$RUNNER_TEMP/cert/phonebox-macos-signing.p12" | tr -d '\n')"
+            echo "password=$password"
+          } >> "$GITHUB_OUTPUT"
+          rm -rf "$RUNNER_TEMP/cert"
       - name: Sign the macOS agent
         if: startsWith(matrix.rid, 'osx-')
         uses: ./.github/actions/sign-macos-agent
         with:
           binary: out/PhoneBoxAgent
-          p12-base64: ${{ secrets.MACOS_SIGNING_P12_BASE64 }}
-          p12-password: ${{ secrets.MACOS_SIGNING_P12_PASSWORD }}
+          p12-base64: ${{ steps.macsign.outputs.p12 }}
+          p12-password: ${{ steps.macsign.outputs.password }}
       # Authenticode signing through SignPath Foundation, before the smoke test, the zip, the checksums, the attestation
       # and the Scoop/winget hash, which all cover the signed file. It is on while the repository variable
       # SIGNPATH_SIGNING_POLICY names a policy (release-signing); each request waits for a manual approval in SignPath.
@@ -163,8 +204,8 @@ jobs:
         uses: ./.github/actions/sign-macos-agent
         with:
           binary: ${{ runner.temp }}/dmg/PhoneBox.app
-          p12-base64: ${{ secrets.MACOS_SIGNING_P12_BASE64 }}
-          p12-password: ${{ secrets.MACOS_SIGNING_P12_PASSWORD }}
+          p12-base64: ${{ steps.macsign.outputs.p12 }}
+          p12-password: ${{ steps.macsign.outputs.password }}
       - name: Build and check the disk image
         if: startsWith(matrix.rid, 'osx-')
         run: |
@@ -215,6 +256,10 @@ jobs:
           sha256sum * > "SHA256SUMS-${{ needs.version.outputs.version }}.txt"
           cat "SHA256SUMS-${{ needs.version.outputs.version }}.txt"
       - name: Release notes from CHANGELOG.md
+        env:
+          ANDROID_KEYSTORE: ${{ secrets.PHONEBOX_KEYSTORE_BASE64 }}
+          MACOS_P12: ${{ secrets.MACOS_SIGNING_P12_BASE64 }}
+          MACOS_PASSWORD: ${{ secrets.MACOS_SIGNING_P12_PASSWORD }}
         run: |
           v="${{ needs.version.outputs.version }}"
           # the section for this version, else the "Unreleased" one
@@ -222,6 +267,22 @@ jobs:
           section "$v" > notes.md
           [ -s notes.md ] || section Unreleased > notes.md
           [ -s notes.md ] || echo "PhoneBox $v" > notes.md
+          if [ -z "$ANDROID_KEYSTORE" ]; then
+            cat >> notes.md <<'EOF'
+
+          > [!WARNING]
+          > This APK is signed with a throwaway debug key because no Android release signing key was configured.
+          > Uninstall the previous app before installing it; future releases signed with another key need the same step.
+          EOF
+          fi
+          if [ -z "$MACOS_P12" ] || [ -z "$MACOS_PASSWORD" ]; then
+            cat >> notes.md <<'EOF'
+
+          > [!WARNING]
+          > The macOS builds use a throwaway signing certificate because no release certificate was configured.
+          > macOS may ask for Accessibility permission again after an update.
+          EOF
+          fi
           cat >> notes.md <<'EOF'
 
           ---
@@ -235,7 +296,7 @@ jobs:
           gh release create "v$v" dist/* --title "PhoneBox $v" --notes-file notes.md --target "${{ github.sha }}" ${{ inputs.draft && '--draft' || '' }}
       # a draft's downloads are not public yet, so the package manifests follow only published releases
       - name: Update the Scoop bucket and the winget manifests
-        if: ${{ !inputs.draft }}
+        if: ${{ !inputs.draft && github.repository == 'ersinkoc/phonebox' }}
         run: |
           v="${{ needs.version.outputs.version }}"
           sha=$(sha256sum "dist/PhoneBoxAgent-$v-win-x64.zip" | cut -d' ' -f1)

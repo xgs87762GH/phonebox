@@ -5094,9 +5094,8 @@ function repaintWidgets(theme) {
 }
 function systemThemeChanged() {
   if (cfg.display?.theme !== 'system') return;
-  const before = document.body.dataset.theme, name = applyTheme();
-  // the album art colours are fitted to the theme's text colour: work them out again for the new one
-  if (name !== before) { tintBoundsOf = null; setAlbumArt(currentArtImg); }
+  const name = applyTheme();
+  applyAccent(name, cfg.display || {});
   repaintWidgets(name);
 }
 window.onAndroidTheme = systemThemeChanged;
@@ -5104,13 +5103,62 @@ if (lightQuery?.addEventListener) lightQuery.addEventListener('change', systemTh
 
 function applyTheme() {
   const chosen = cfg.display?.theme;
-  const theme = chosen === 'system' ? (systemIsLight() ? 'white' : 'default') : chosen;
+  // Bento is a "look" on top of one of the two complete surface themes: white for light, default for dark.
+  // Follow system now follows Bento in both schemes; legacy themes remain their own explicit choices.
+  let theme = chosen;
+  let look = '';
+  if (chosen === 'system') {
+    const light = systemIsLight();
+    theme = light ? 'white' : 'default';
+    look = light ? 'bento' : 'bento-dark';
+  } else if (chosen === 'bento') {
+    theme = 'white';
+    look = 'bento';
+  } else if (chosen === 'bento-dark') {
+    theme = 'default';
+    look = 'bento-dark';
+  }
   const name = ['amoled', 'midnight', 'warm', 'graphite', 'white', 'instrument', 'terminal', 'neumorphism', 'depth'].includes(theme) ? theme : 'default';
   document.body.dataset.theme = name;
   // on <html> too: theme-instrument.css sets its colours there, for everything under it (#1260)
   document.documentElement.dataset.theme = name;
+  if (look) {
+    document.body.dataset.look = look;
+    document.documentElement.dataset.look = look;
+  } else {
+    delete document.body.dataset.look;
+    delete document.documentElement.dataset.look;
+  }
   depthMotion(name === 'depth');
   return name;
+}
+
+/** Colour tokens for the two Bento surfaces, read from bento-palette.css so JS and CSS share one palette. */
+function bentoAccentRgb(look) {
+  const token = look === 'bento-dark' ? '--bento-dark-accent' : '--bento-light-accent';
+  return hexToRgb(getComputedStyle(document.documentElement).getPropertyValue(token).trim()) || '45, 212, 191';
+}
+
+/** The theme's stock accent and its ambient glow, also refreshed when the system switches light/dark. */
+function applyAccent(theme, d) {
+  // the default teal accent was picked for the default look; the instrument theme keeps its signal orange unless the
+  // user chose a colour of their own (#1260), the terminal theme its phosphor green, and Bento its own blue
+  const look = document.documentElement.dataset.look;
+  const bento = look === 'bento' || look === 'bento-dark';
+  const stock = !d.accent || d.accent.toLowerCase() === '#2dd4bf';
+  const accent = (theme === 'instrument' || theme === 'terminal' || bento) && stock ? null : hexToRgb(d.accent);
+  const before = DEFAULT_AMBIENT;
+  const beforeTint = artTint;
+  DEFAULT_AMBIENT = accent || (theme === 'instrument' ? '255, 106, 43'
+    : theme === 'terminal' ? '51, 255, 102'
+    : bento ? bentoAccentRgb(look)
+    : '45, 212, 191');
+  document.documentElement.style.setProperty('--accent', `rgb(${DEFAULT_AMBIENT})`);
+  displayTint = tintLevel(d.artTint);
+  tintBoundsOf = null; // the theme may have changed its text colours: read them again
+  artTint = shownTint() !== 'off';
+  if (before !== DEFAULT_AMBIENT || beforeTint !== artTint || !artTint) setAmbient(artTint ? currentArtColor : null);
+  setAlbumArt(currentArtImg); // the level or the theme (its text colour) may have changed
 }
 
 export function applyDisplay() {
@@ -5120,20 +5168,7 @@ export function applyDisplay() {
   I18n?.applyDom();
   const theme = applyTheme();
   applyEInk(d.eInk === true);
-  // the default teal accent was picked for the default look; the instrument theme keeps its signal orange unless the
-  // user chose a colour of their own (#1260)
-  // and the terminal theme its phosphor green
-  const stock = !d.accent || d.accent.toLowerCase() === '#2dd4bf';
-  const accent = (theme === 'instrument' || theme === 'terminal') && stock ? null : hexToRgb(d.accent);
-  const before = DEFAULT_AMBIENT;
-  const beforeTint = artTint;
-  DEFAULT_AMBIENT = accent || (theme === 'instrument' ? '255, 106, 43' : theme === 'terminal' ? '51, 255, 102' : '45, 212, 191');
-  document.documentElement.style.setProperty('--accent', `rgb(${DEFAULT_AMBIENT})`);
-  displayTint = tintLevel(d.artTint);
-  tintBoundsOf = null; // the theme may have changed its text colours: read them again
-  artTint = shownTint() !== 'off';
-  if (before !== DEFAULT_AMBIENT || beforeTint !== artTint || !artTint) setAmbient(artTint ? currentArtColor : null);
-  setAlbumArt(currentArtImg); // the level or the theme (its text colour) may have changed
+  applyAccent(theme, d);
   applyWallpaper(d.wallpaper);
   applyCustomFont();
   const fill = d.widgetFill ?? 100;

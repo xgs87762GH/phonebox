@@ -1671,10 +1671,16 @@ public class DisplayThemeConfigTests
     [InlineData("""{"display":{"theme":"terminal"}}""", "terminal")]
     [InlineData("""{"display":{"theme":"neumorphism"}}""", "neumorphism")]
     [InlineData("""{"display":{"theme":"depth"}}""", "depth")]
+    [InlineData("""{"display":{"theme":"bento"}}""", "bento")]
+    [InlineData("""{"display":{"theme":"bento-dark"}}""", "bento-dark")]
     [InlineData("""{"display":{"theme":"system"}}""", "system")]
     [InlineData("""{"display":{"theme":"unknown"}}""", "default")]
     public void NormalizesThemeOnSave(string input, string expected) =>
         Assert.Equal(expected, SavedDisplay(input).Theme);
+
+    [Fact]
+    public void NewDisplayConfigsUseBentoByDefault() =>
+        Assert.Equal("bento", SavedDisplay("{}").Theme);
 
     [Theory]
     [InlineData("""{"display":{"eInk":true}}""", true)]

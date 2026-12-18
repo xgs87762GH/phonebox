@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PhoneBox · Share a tab</title>
 <link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="../panel/bento-palette.css">
 <!--
   Shares one browser tab with a Camera widget (a "tab" camera in Settings › General › Cameras). The browser's own
   sharing prompt picks the tab; this page then sends the agent a JPEG of it at the camera's pictures a second, only while
@@ -16,28 +17,66 @@
 -->
 <style>
 :root {
-  --bg: #f4f5f7; --panel: #ffffff; --line: #e3e6eb; --text: #14171c; --muted: #6b7280;
-  --accent: #0f9d8a; --accent-ink: #ffffff; --danger: #dc2626; --ok: #16a34a;
+  --bg: var(--bento-light-bg);
+  --panel: var(--bento-light-panel);
+  --panel-2: var(--bento-light-panel-2);
+  --line: var(--bento-light-line);
+  --line-strong: var(--bento-light-line-strong);
+  --text: var(--bento-light-text);
+  --muted: var(--bento-light-muted);
+  --accent: var(--bento-light-accent);
+  --accent-ink: var(--bento-light-accent-ink);
+  --danger: var(--bento-light-danger);
+  --ok: var(--bento-light-ok);
+  --glow-a: var(--bento-light-glow-a);
+  --glow-b: var(--bento-light-glow-b);
+  --shadow: var(--bento-light-shadow-sm);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #0c0e12; --panel: #14171d; --line: #262b34; --text: #e8ecf1; --muted: #8a94a3;
-    --accent: #2dd4bf; --accent-ink: #062b26; color-scheme: dark; }
+  :root {
+    --bg: var(--bento-dark-bg);
+    --panel: var(--bento-dark-panel);
+    --panel-2: var(--bento-dark-panel-2);
+    --line: var(--bento-dark-line);
+    --line-strong: var(--bento-dark-line-strong);
+    --text: var(--bento-dark-text);
+    --muted: var(--bento-dark-muted);
+    --accent: var(--bento-dark-accent);
+    --accent-ink: var(--bento-dark-accent-ink);
+    --danger: var(--bento-dark-danger);
+    --ok: var(--bento-dark-ok);
+    --glow-a: var(--bento-dark-glow-a);
+    --glow-b: var(--bento-dark-glow-b);
+    --shadow: var(--bento-dark-shadow-sm);
+    color-scheme: dark;
+  }
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
-main { max-width: 640px; margin: 0 auto; padding: 32px 16px; }
-h1 { font-size: 20px; margin: 0 0 8px; font-weight: 650; }
-p { margin: 0 0 16px; color: var(--muted); }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
-.row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-button { font: inherit; border-radius: 8px; padding: 8px 14px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; }
-button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+body {
+  margin: 0; min-height: 100vh;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(900px 560px at 100% -10%, var(--glow-a), transparent 62%),
+    radial-gradient(720px 480px at 0% 100%, var(--glow-b), transparent 60%);
+  color: var(--text);
+  font: 14px/1.45 var(--bento-font-ui);
+}
+main { max-width: 680px; margin: 0 auto; padding: 36px 18px; }
+h1 { font-family: var(--bento-font-display); font-size: 26px; line-height: 1.15; margin: 0 0 10px; font-weight: 650; letter-spacing: -.02em; }
+p { margin: 0 0 18px; color: var(--muted); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--bento-radius-card); padding: 22px; box-shadow: var(--shadow); }
+.row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+button { font: inherit; border-radius: var(--bento-radius-control); padding: 10px 16px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); cursor: pointer; }
+button:hover:not(:disabled):not(.primary) { border-color: var(--line-strong); background: var(--panel); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); box-shadow: 0 8px 18px color-mix(in srgb, var(--accent) 22%, transparent); }
+button.primary:hover:not(:disabled) { box-shadow: 0 10px 24px color-mix(in srgb, var(--accent) 30%, transparent); }
 button:disabled { opacity: .5; cursor: default; }
 #status { margin: 0 0 12px; color: var(--text); }
-#status.live::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--danger); vertical-align: middle; }
+#status.live::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-inline-end: 8px; border-radius: 50%; background: var(--danger); vertical-align: middle; }
 #status.problem { color: var(--danger); }
-#stage { position: relative; overflow: hidden; border-radius: 8px; cursor: crosshair; user-select: none; touch-action: none; }
+#stage { position: relative; overflow: hidden; border-radius: 16px; cursor: crosshair; user-select: none; touch-action: none; }
 #stage[hidden], #crop[hidden], #cropRow[hidden] { display: none; }
 video { width: 100%; background: #000; display: block; pointer-events: none; }
 #crop { position: absolute; border: 2px solid var(--accent); box-shadow: 0 0 0 9999px rgba(0,0,0,.55); pointer-events: none; }

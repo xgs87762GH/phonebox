@@ -87,6 +87,28 @@ for (const tpl of templates) {
   });
 }
 
+for (const theme of ['bento', 'bento-dark']) {
+  for (const tpl of templates) {
+    test(`${theme} theme keeps text readable on the ${tpl.id} template`, async ({ page }) => {
+      await page.setViewportSize({ width: 780, height: 360 });
+      await page.goto('/panel/style.css');
+      await page.evaluate(({ tpl, theme }) => {
+        localStorage.setItem('pb-demo-config', JSON.stringify({
+          night: { enabled: false }, shortcuts: [], display: { theme },
+          pages: [{ id: tpl.id, title: tpl.title, widgets: tpl.widgets.map((w, i) => ({ id: 'w' + i, ...w })) }],
+        }));
+      }, { tpl, theme });
+      await page.goto('/panel/');
+      const body = page.locator('body');
+      await expect(body).toHaveAttribute('data-theme', theme === 'bento' ? 'white' : 'default');
+      await expect(body).toHaveAttribute('data-look', theme);
+      await expect(page.locator('.page .w').first()).toBeVisible();
+      await page.waitForTimeout(1500);
+      expect(await lowContrast(page)).toEqual([]);
+    });
+  }
+}
+
 // The template runs above use today's date, so today falls on a weekend only two days a week: pin a Saturday.
 test('today on a weekend stays readable in the white theme calendar', async ({ page }) => {
   await page.clock.install({ time: new Date(2026, 11, 5, 12, 0) }); // a Saturday

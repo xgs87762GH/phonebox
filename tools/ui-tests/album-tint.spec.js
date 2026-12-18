@@ -173,11 +173,11 @@ test('Follow system works the colours out again for the new theme', async ({ pag
   await show(page, { display: { idleReturnSec: 0, theme: 'system', artTint: 'immersive' } });
   await playCover(page);
   await showsCover(page);
-  const max = (lum([138, 148, 163]) + 0.05) / 4.5 - 0.05;
+  const max = (lum([148, 160, 178]) + 0.05) / 4.5 - 0.05;
   for (const c of await stops(page)) expect(lum(c)).toBeLessThanOrEqual(max + 0.002);
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(page.locator('body')).toHaveAttribute('data-theme', 'white');
-  const min = (lum([64, 64, 64]) + 0.05) * 4.7 - 0.05;
+  const min = (lum([102, 112, 133]) + 0.05) * 4.7 - 0.05;
   await expect.poll(async () => {
     const opaque = (await stops(page)).filter((c) => c[3] >= 0.5);
     return opaque.length > 0 && opaque.every((c) => lum(c) >= min - 0.002);
@@ -300,7 +300,7 @@ test('a theme change while the colours wait for the next cover fits them to the 
   await page.evaluate(async () => (await import('/panel/main.js')).setArtColor(null)); // the next song, cover on its way
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(page.locator('body')).toHaveAttribute('data-theme', 'white');
-  const min = (lum([64, 64, 64]) + 0.05) * 4.7 - 0.05;
+  const min = (lum([102, 112, 133]) + 0.05) * 4.7 - 0.05;
   // within the 3 s wait, not after it
   await expect.poll(async () => {
     const opaque = (await stops(page)).filter((c) => c[3] >= 0.5);

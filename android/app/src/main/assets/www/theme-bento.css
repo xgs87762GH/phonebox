@@ -1,0 +1,145 @@
+/*
+ * DayLight Bento theme for the panel.
+ *
+ * The panel has two mature, complete surface themes: "white" for light and the root "default" for dark. Both contain
+ * many component-specific fixes that are easy to miss. Bento therefore keeps one of them as its base and applies a
+ * look on top:
+ *
+ *   theme "bento"      -> data-theme="white"   + data-look="bento"
+ *   theme "bento-dark"  -> data-theme="default" + data-look="bento-dark"
+ *
+ * The look is set by main.js applyTheme(). Keeping data-theme as the base lets existing light/dark checks, the
+ * chart grid colour and every white/default safety override keep working unchanged. The look selectors below load
+ * after style.css and the other theme files, so they win without touching legacy themes.
+ *
+ * Chromium 80-compatible styling: plain colour values, no :is(), and no color-mix() without a fallback where the
+ * property matters. Container units keep a plain fallback before the clamp().
+ */
+
+:root {
+  --bento-dock-bg: rgba(255, 255, 255, .92);
+  --bento-dock-line: #e3e8f1;
+  --bento-dock-shadow: 0 10px 28px rgba(16, 24, 40, .12);
+  --bento-card-shadow: 0 12px 28px rgba(16, 24, 40, .08);
+  --bento-key-shadow: 0 8px 20px rgba(16, 24, 40, .06);
+}
+
+html[data-look="bento"],
+body[data-look="bento"] {
+  --bg: var(--bento-light-bg);
+  --card-rgb: 255, 255, 255;
+  --card-alpha: 1;
+  --card: #ffffff;
+  --card-hi: var(--bento-light-panel-2);
+  --line: var(--bento-light-line);
+  --text: var(--bento-light-text);
+  --muted: var(--bento-light-muted);
+  --dim: var(--bento-light-dim);
+
+  --cpu: var(--bento-light-metric-cpu);
+  --gpu: var(--bento-light-metric-gpu);
+  --ram: var(--bento-light-metric-ram);
+  --swap: var(--bento-light-metric-swap);
+  --net: var(--bento-light-metric-net);
+  --up: var(--bento-light-metric-up);
+  --ok: var(--bento-light-ok);
+  --err: var(--bento-light-danger);
+  --warn: var(--bento-light-warn);
+  --info: var(--bento-light-metric-info);
+  --ping: var(--bento-light-metric-ping);
+  --gputemp: var(--bento-light-metric-gputemp);
+  --hotspot: var(--bento-light-metric-hotspot);
+  --gpupower: var(--bento-light-metric-gpupower);
+  --gpuclock: var(--bento-light-metric-gpuclock);
+  --cputemp: var(--bento-light-metric-cputemp);
+  --cpupower: var(--bento-light-metric-cpupower);
+
+  --bento-dock-bg: rgba(255, 255, 255, .92);
+  --bento-dock-line: var(--bento-light-line);
+  --bento-dock-shadow: 0 10px 28px rgba(16, 24, 40, .12);
+  --bento-card-shadow: 0 12px 28px rgba(16, 24, 40, .08);
+  --bento-key-shadow: 0 8px 20px rgba(16, 24, 40, .06);
+
+  color-scheme: light;
+  font-family: var(--bento-font-ui);
+}
+
+html[data-look="bento-dark"],
+body[data-look="bento-dark"] {
+  --bg: var(--bento-dark-bg);
+  --card-rgb: 20, 23, 29;
+  --card-alpha: 1;
+  --card: var(--bento-dark-panel);
+  --card-hi: var(--bento-dark-panel-2);
+  --line: var(--bento-dark-line);
+  --text: var(--bento-dark-text);
+  --muted: var(--bento-dark-muted);
+  --dim: var(--bento-dark-dim);
+
+  --cpu: var(--bento-dark-metric-cpu);
+  --gpu: var(--bento-dark-metric-gpu);
+  --ram: var(--bento-dark-metric-ram);
+  --swap: var(--bento-dark-metric-swap);
+  --net: var(--bento-dark-metric-net);
+  --up: var(--bento-dark-metric-up);
+  --ok: var(--bento-dark-ok);
+  --err: var(--bento-dark-danger);
+  --warn: var(--bento-dark-warn);
+  --info: var(--bento-dark-metric-info);
+  --ping: var(--bento-dark-metric-ping);
+  --gputemp: var(--bento-dark-metric-gputemp);
+  --hotspot: var(--bento-dark-metric-hotspot);
+  --gpupower: var(--bento-dark-metric-gpupower);
+  --gpuclock: var(--bento-dark-metric-gpuclock);
+  --cputemp: var(--bento-dark-metric-cputemp);
+  --cpupower: var(--bento-dark-metric-cpupower);
+
+  --bento-dock-bg: rgba(20, 23, 29, .92);
+  --bento-dock-line: var(--bento-dark-line);
+  --bento-dock-shadow: 0 12px 30px rgba(0, 0, 0, .36);
+  --bento-card-shadow: 0 12px 30px rgba(0, 0, 0, .26);
+  --bento-key-shadow: 0 10px 24px rgba(0, 0, 0, .22);
+
+  color-scheme: dark;
+  font-family: var(--bento-font-ui);
+}
+
+/* Display font for the big time; system fonts keep the panel usable without a custom font download. */
+html[data-look^="bento"] .clock { font-family: var(--bento-font-display); }
+html[data-look^="bento"] .date { color: var(--muted); }
+
+/* Bento cards: the larger radius and soft depth are the main visual signature. The base white/default theme still
+   owns card colour, tile fill and the per-widget appearance variables. */
+html[data-look^="bento"] .card:not(.bare-html):not(.url-html) {
+  border-color: var(--line);
+  border-radius: var(--bento-radius-card);
+  border-radius: clamp(14px, 9cqmin, 26px);
+  box-shadow: var(--bento-card-shadow);
+}
+
+/* Soft stat text: the dark themes use a heavy black shadow that turns muddy on a light Bento surface. */
+html[data-look^="bento"] .w-stat .t-val,
+html[data-look^="bento"] .w-stat .t-sub { text-shadow: none; }
+
+/* The page dock follows the settings page's floating white surface. */
+html[data-look^="bento"] #dots,
+html[data-look^="bento"] #dots.pagebar,
+html[data-look^="bento"] #dots.paused {
+  background: var(--bento-dock-bg);
+  border-color: var(--bento-dock-line);
+  box-shadow: var(--bento-dock-shadow);
+}
+
+/* Shortcut keys read as large, soft touch targets. Covers keep their picture surfaces untouched. */
+html[data-look^="bento"] .w:not([data-widget-surface]) .key:not(.k-cover) {
+  border-radius: 18px;
+  box-shadow: var(--bento-key-shadow);
+}
+
+/* E-ink removes soft shadows in the other themes too; Bento's default must not put them back. */
+html[data-look^="bento"] body.e-ink .card:not(.bare-html):not(.url-html),
+html[data-look^="bento"] body.e-ink .w:not([data-widget-surface]) .key:not(.k-cover),
+html[data-look^="bento"] body.e-ink #dots { box-shadow: none; }
+
+/* Keep one palette for the theme when the phone's own theme is applied on the root only. */
+html[data-look^="bento"] body { color: var(--text); background-color: var(--bg); }

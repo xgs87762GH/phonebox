@@ -1,5 +1,5 @@
-// The layout editor's layout (docs/SETTINGS-REDESIGN.md, stage 3): the canvas first, then the inspector and the widget list
-// side by side, the page head folded into one row plus a Page settings panel, the page tabs scrolling in their own box.
+// The layout editor's B layout: a horizontal page strip above a two-column builder, with the canvas on the left and
+// the inspector and widget list in the right rail. The page head is folded into one row plus a Page settings panel.
 const { test, expect } = require('@playwright/test');
 
 const clock = (i, x, y) => ({ id: 'w' + i, type: 'clock', x, y, w: 3, h: 2, options: {} });
@@ -33,16 +33,28 @@ test('at 1366 x 768 the canvas and the widget search are both on the first scree
   expect(head.height).toBeLessThan(100);
 });
 
-test('the canvas comes first, then the inspector and the widget list side by side', async ({ page }) => {
+test('the page strip runs across the top, and the canvas sits left of the inspector and widget list', async ({ page }) => {
   await open(page);
-  const [canvas, inspector, list] = [await box(page, '#canvas'), await box(page, '#inspector'), await box(page, '#palCard')];
-  expect(inspector.top).toBeGreaterThanOrEqual(canvas.bottom);
-  expect(list.top).toBeGreaterThanOrEqual(canvas.bottom);
-  expect(Math.abs(inspector.top - list.top)).toBeLessThan(4); // side by side
-  expect(inspector.right).toBeLessThanOrEqual(list.left + 1);
-  // the page tabs and the stage bar are where they were: tabs to the left of the editor, the bar above the canvas
-  const tabs = await box(page, '#pageTabs'), bar = await box(page, '.stage-bar');
-  expect(tabs.right).toBeLessThanOrEqual(canvas.left);
+  const [canvas, inspector, list, tabs, head] = [await box(page, '#canvas'), await box(page, '#inspector'), await box(page, '#palCard'), await box(page, '#pageTabs'), await box(page, '#peHead')];
+  // chips run left to right; the page actions stay on the strip's right
+  const chips = await page.evaluate(() => {
+    const [first, second] = [...document.querySelectorAll('#pageTabs .ptab')].slice(0, 2).map((e) => e.getBoundingClientRect());
+    return { firstTop: first.top, firstRight: first.right, secondTop: second.top, secondLeft: second.left };
+  });
+  expect(Math.abs(chips.firstTop - chips.secondTop)).toBeLessThan(2);
+  expect(chips.secondLeft).toBeGreaterThanOrEqual(chips.firstRight - 1);
+  const listBox = await box(page, '#pageTabs .ptab-list'), actions = await box(page, '#pageTabs .page-strip-actions');
+  expect(actions.left).toBeGreaterThanOrEqual(listBox.right - 1);
+  expect(actions.top).toBeLessThanOrEqual(listBox.bottom);
+  expect(actions.bottom).toBeGreaterThanOrEqual(listBox.top);
+  // builder: head above canvas; the canvas column is separate from the right rail, whose cards stack
+  expect(head.top).toBeGreaterThanOrEqual(tabs.bottom - 1);
+  expect(canvas.top).toBeGreaterThanOrEqual(head.bottom - 1);
+  expect(inspector.left).toBeGreaterThanOrEqual(canvas.right + 1);
+  expect(list.left).toBeGreaterThanOrEqual(canvas.right + 1);
+  expect(Math.abs(inspector.left - list.left)).toBeLessThan(4);
+  expect(list.top).toBeGreaterThanOrEqual(inspector.bottom - 1);
+  const bar = await box(page, '.stage-bar');
   expect(bar.bottom).toBeLessThanOrEqual(canvas.top);
   await expect(page.locator('#stageSeg button')).toHaveCount(2);
   await expect(page.locator('#screenSeg button')).toHaveCount(4);
@@ -105,44 +117,45 @@ test('the title and Shown in the compact row still edit the page', async ({ page
   expect(await page.evaluate(() => [cfg.pages[0].title, cfg.pages[0].enabled])).toEqual(['Desk', false]);
 });
 
-test('thirty-three page tabs scroll in their own box, New page, Export and Import stay below it, and the page does not jump', async ({ page }) => {
+test('thirty-three page chips scroll across their strip, the page actions stay at its right, and the page does not jump', async ({ page }) => {
   await open(page, { n: 33 });
   const list = page.locator('#pageTabs .ptab-list');
-  const m = await list.evaluate((e) => ({ client: e.clientHeight, scroll: e.scrollHeight, top: e.scrollTop }));
+  const m = await list.evaluate((e) => ({ client: e.clientWidth, scroll: e.scrollWidth, height: e.clientHeight }));
   expect(m.scroll).toBeGreaterThan(m.client + 200);
-  expect(m.client).toBeLessThanOrEqual(768 - 200);
-  await expect(page.locator('#pageTabs > button', { hasText: 'New page' })).toBeAttached();
-  const listBox = await box(page, '#pageTabs .ptab-list'), newBox = await box(page, '#pageTabs > button');
-  expect(newBox.top).toBeGreaterThanOrEqual(listBox.bottom);
-  // a tab far down is picked: the box scrolls to it, the window does not move, and the list keeps its place after the redraw
-  await list.evaluate((e) => { e.scrollTop = e.scrollHeight; });
+  expect(m.height).toBeLessThan(100);
+  await expect(page.locator('#pageTabs .page-strip-actions button')).toHaveCount(3);
+  await expect(page.locator('#pageTabs .page-strip-actions').getByRole('button', { name: 'New page' })).toBeAttached();
+  const listBox = await box(page, '#pageTabs .ptab-list'), actions = await box(page, '#pageTabs .page-strip-actions');
+  expect(actions.left).toBeGreaterThanOrEqual(listBox.right - 1);
+  // a chip far to the right is picked without Playwright scrolling the strip first: the strip scrolls itself and the window stays put
+  await list.evaluate((e) => { e.scrollLeft = 0; });
   const y = await page.evaluate(() => scrollY);
-  await page.locator('#pageTabs .ptab').nth(28).click();
+  await page.locator('#pageTabs .ptab').nth(28).evaluate((el) => el.click());
   await expect(page.locator('#peHead input[placeholder="Page name"]')).toHaveValue('Page 29');
   expect(await page.evaluate(() => scrollY)).toBe(y);
-  const after = await page.evaluate(() => { const l = document.querySelector('.ptab-list').getBoundingClientRect(), t = document.querySelector('.ptab.on').getBoundingClientRect(); return { top: t.top - l.top, bottom: l.bottom - t.bottom, scroll: document.querySelector('.ptab-list').scrollTop }; });
-  expect(after.top).toBeGreaterThanOrEqual(-1);
-  expect(after.bottom).toBeGreaterThanOrEqual(-1);
+  const after = await page.evaluate(() => { const l = document.querySelector('#pageTabs .ptab-list').getBoundingClientRect(), t = document.querySelector('#pageTabs .ptab.on').getBoundingClientRect(); return { left: t.left - l.left, right: l.right - t.right, scroll: document.querySelector('#pageTabs .ptab-list').scrollLeft }; });
+  expect(after.left).toBeGreaterThanOrEqual(-1);
+  expect(after.right).toBeGreaterThanOrEqual(-1);
   expect(after.scroll).toBeGreaterThan(100);
   // dragging a tab onto another still reorders
+  await list.evaluate((e) => { e.scrollLeft = 0; });
   await page.locator('#pageTabs .ptab').nth(1).dragTo(page.locator('#pageTabs .ptab').nth(3));
   expect(await page.evaluate(() => cfg.pages.slice(0, 4).map((p) => p.title))).toEqual(['Page 1', 'Page 3', 'Page 4', 'Page 2']);
 });
 
-test('the widget list stays beside a long inspector and scrolls inside its own box', async ({ page }) => {
+test('the right rail scrolls a long inspector while the widget library stays reachable', async ({ page }) => {
   await open(page, { widgets: [{ id: 'pet', type: 'pet', x: 0, y: 0, w: 4, h: 3, options: {} }] });
   await page.locator('#canvas .wb').first().click();
   await expect(page.locator('#inspector')).toContainText('Pet');
   const inspector = await box(page, '#inspector');
   expect(inspector.height).toBeGreaterThan(700); // a widget with many options: taller than the list needs to be
-  // scroll until the inspector's top is above the window, so the list has to stick
-  await page.evaluate(() => window.scrollTo(0, document.getElementById('inspector').getBoundingClientRect().top + scrollY + 300));
-  const list = await box(page, '#palCard');
-  expect(list.top).toBeGreaterThanOrEqual(0);
-  expect(list.top).toBeLessThan(120); // stuck below the header while the inspector goes by
-  expect(list.bottom).toBeLessThanOrEqual(768);
-  const scrolls = await page.locator('#palette').evaluate((e) => e.scrollHeight > e.clientHeight + 100);
+  const rail = page.locator('#peRest');
+  expect(await rail.evaluate((e) => getComputedStyle(e).position)).toBe('sticky');
+  const scrolls = await rail.evaluate((e) => e.scrollHeight > e.clientHeight + 100);
   expect(scrolls).toBe(true);
+  // the library is below the inspector in the same rail, so scroll the rail to it
+  await page.locator('#palSearch').scrollIntoViewIfNeeded();
+  await expect(page.locator('#palSearch')).toBeVisible();
   await page.locator('#palSearch').fill('clock');
   await expect(page.locator('#palette .pal').first()).toBeVisible();
 });
@@ -160,12 +173,14 @@ test('the list, a drop on the canvas and the inspector work in the new layout', 
   await page.locator('#palSearch').fill('forecast');
   await page.locator('#palette .pal[data-type="forecast"]').dragTo(page.locator('#canvas'), { targetPosition: at });
   expect(await page.evaluate(() => cfg.pages[0].widgets.length)).toBe(3);
-  // selecting a tile fills the inspector next to the list
+  // selecting a tile fills the inspector above the widget list in the right rail
   await page.locator('#canvas .wb').first().click();
   await expect(page.locator('#canvas .wb.sel')).toHaveCount(1);
   await expect(page.locator('#inspector')).toContainText('Clock');
-  const inspector = await box(page, '#inspector'), list = await box(page, '#palCard');
-  expect(inspector.right).toBeLessThanOrEqual(list.left + 1);
+  const inspector = await box(page, '#inspector'), list = await box(page, '#palCard'), canvas = await box(page, '#canvas');
+  expect(inspector.left).toBeGreaterThanOrEqual(canvas.right + 1);
+  expect(list.left).toBeGreaterThanOrEqual(canvas.right + 1);
+  expect(list.top).toBeGreaterThanOrEqual(inspector.bottom - 1);
 });
 
 test('in a narrow window the editor is one column in the order canvas, inspector, list, with no sideways scroll', async ({ page }) => {
@@ -175,9 +190,9 @@ test('in a narrow window the editor is one column in the order canvas, inspector
   expect(list.top).toBeGreaterThanOrEqual(inspector.bottom);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(head.right).toBeLessThanOrEqual(800);
-  // the list is not sticky in one column, and the tab box is limited so the editor is not pushed down by the tabs
+  // the rail is not sticky in one column, and the page chips stay a single horizontal strip above the editor
   expect(await page.locator('#palCard').evaluate((e) => getComputedStyle(e).position)).toBe('static');
-  expect(await page.locator('#pageTabs .ptab-list').evaluate((e) => e.clientHeight)).toBeLessThanOrEqual(0.4 * 900 + 1);
+  expect(await page.locator('#pageTabs .ptab-list').evaluate((e) => e.clientHeight)).toBeLessThan(100);
   // the compact row wraps instead of overflowing, and Page settings still opens
   await page.locator('#pageSettingsBtn').click();
   await expect(page.locator('#peHead').getByRole('button', { name: 'Clear' })).toBeVisible();

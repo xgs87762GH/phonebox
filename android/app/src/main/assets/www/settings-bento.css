@@ -1,0 +1,497 @@
+/*
+ * DayLight Bento visual layer for the settings page.
+ *
+ * Loaded after the inline styles in settings.html. The original stylesheet owns layout and behaviour rules; this
+ * file only re-skins surfaces, typography, focus and colour. The B page builder keeps its layout contracts in that
+ * stylesheet (the horizontal page strip and the right-hand inspector/library rail), so this file leaves their
+ * geometry alone.
+ *
+ * Light/dark mapping follows the settings page's existing data-theme contract:
+ *   - no attribute -> light, or dark when the system prefers dark
+ *   - data-theme="light" / "dark" -> an explicit choice
+ * The background values stay identical to the previous palette so the colour-scheme regression test continues
+ * to pin them.
+ */
+
+/* ==========================================================================
+   Theme mapping
+   ========================================================================== */
+:root {
+  --bg: var(--bento-light-bg);
+  --panel: var(--bento-light-panel);
+  --panel-2: var(--bento-light-panel-2);
+  --line: var(--bento-light-line);
+  --line-strong: var(--bento-light-line-strong);
+  --text: var(--bento-light-text);
+  --muted: var(--bento-light-muted);
+  --dim: var(--bento-light-dim);
+  --accent: var(--bento-light-accent);
+  --accent-strong: var(--bento-light-accent-strong);
+  --accent-soft: var(--bento-light-accent-soft);
+  --accent-ink: var(--bento-light-accent-ink);
+  --ok: var(--bento-light-ok);
+  --warn: var(--bento-light-warn);
+  --danger: var(--bento-light-danger);
+  --shadow: var(--bento-light-shadow);
+  --shadow-sm: var(--bento-light-shadow-sm);
+  --track: #dfe5ef;
+  --bento-bezel: var(--bento-light-bezel);
+  --bento-bezel-line: var(--bento-light-bezel-line);
+  --bento-canvas: var(--bento-light-canvas);
+  --bento-cell: var(--bento-light-cell);
+  --bento-tile: var(--bento-light-tile);
+  --bento-tile-line: var(--bento-light-tile-line);
+  --bento-thumb-bg: var(--bento-light-thumb-bg);
+  --bento-thumb-tile: var(--bento-light-thumb-tile);
+  --bento-glow-a: var(--bento-light-glow-a);
+  --bento-glow-b: var(--bento-light-glow-b);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: var(--bento-dark-bg);
+    --panel: var(--bento-dark-panel);
+    --panel-2: var(--bento-dark-panel-2);
+    --line: var(--bento-dark-line);
+    --line-strong: var(--bento-dark-line-strong);
+    --text: var(--bento-dark-text);
+    --muted: var(--bento-dark-muted);
+    --dim: var(--bento-dark-dim);
+    --accent: var(--bento-dark-accent);
+    --accent-strong: var(--bento-dark-accent-strong);
+    --accent-soft: var(--bento-dark-accent-soft);
+    --accent-ink: var(--bento-dark-accent-ink);
+    --ok: var(--bento-dark-ok);
+    --warn: var(--bento-dark-warn);
+    --danger: var(--bento-dark-danger);
+    --shadow: var(--bento-dark-shadow);
+    --shadow-sm: var(--bento-dark-shadow-sm);
+    --track: #2b323d;
+    --bento-bezel: var(--bento-dark-bezel);
+    --bento-bezel-line: var(--bento-dark-bezel-line);
+    --bento-canvas: var(--bento-dark-canvas);
+    --bento-cell: var(--bento-dark-cell);
+    --bento-tile: var(--bento-dark-tile);
+    --bento-tile-line: var(--bento-dark-tile-line);
+    --bento-thumb-bg: var(--bento-dark-thumb-bg);
+    --bento-thumb-tile: var(--bento-dark-thumb-tile);
+    --bento-glow-a: var(--bento-dark-glow-a);
+    --bento-glow-b: var(--bento-dark-glow-b);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: var(--bento-dark-bg);
+  --panel: var(--bento-dark-panel);
+  --panel-2: var(--bento-dark-panel-2);
+  --line: var(--bento-dark-line);
+  --line-strong: var(--bento-dark-line-strong);
+  --text: var(--bento-dark-text);
+  --muted: var(--bento-dark-muted);
+  --dim: var(--bento-dark-dim);
+  --accent: var(--bento-dark-accent);
+  --accent-strong: var(--bento-dark-accent-strong);
+  --accent-soft: var(--bento-dark-accent-soft);
+  --accent-ink: var(--bento-dark-accent-ink);
+  --ok: var(--bento-dark-ok);
+  --warn: var(--bento-dark-warn);
+  --danger: var(--bento-dark-danger);
+  --shadow: var(--bento-dark-shadow);
+  --shadow-sm: var(--bento-dark-shadow-sm);
+  --track: #2b323d;
+  --bento-bezel: var(--bento-dark-bezel);
+  --bento-bezel-line: var(--bento-dark-bezel-line);
+  --bento-canvas: var(--bento-dark-canvas);
+  --bento-cell: var(--bento-dark-cell);
+  --bento-tile: var(--bento-dark-tile);
+  --bento-tile-line: var(--bento-dark-tile-line);
+  --bento-thumb-bg: var(--bento-dark-thumb-bg);
+  --bento-thumb-tile: var(--bento-dark-thumb-tile);
+  --bento-glow-a: var(--bento-dark-glow-a);
+  --bento-glow-b: var(--bento-dark-glow-b);
+  color-scheme: dark;
+}
+
+/* ==========================================================================
+   Page and header
+   ========================================================================== */
+body {
+  font-family: var(--bento-font-ui);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(1100px 620px at 100% -10%, var(--bento-glow-a), transparent 62%),
+    radial-gradient(820px 520px at 0% 100%, var(--bento-glow-b), transparent 60%);
+}
+
+header {
+  background: var(--panel);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-bottom-color: var(--line);
+  box-shadow: 0 1px 0 rgba(16, 24, 40, .03);
+}
+
+header img {
+  border-radius: 9px;
+  box-shadow: var(--shadow-sm);
+}
+
+header .pill {
+  border-radius: var(--bento-radius-pill);
+  background: var(--panel-2);
+}
+
+nav a {
+  border-radius: 11px;
+  color: var(--muted);
+}
+
+nav a:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+nav a.on {
+  background: var(--accent-soft);
+  border-color: transparent;
+  color: var(--accent-strong);
+  box-shadow: none;
+}
+
+nav a.on::before { color: var(--accent-strong); }
+
+.idx-title,
+.idx-sub {
+  color: var(--muted);
+  letter-spacing: .1em;
+}
+
+.idx-group a {
+  border-radius: 9px;
+}
+
+.idx-group a:hover {
+  background: var(--panel-2);
+}
+
+#idxEmpty { color: var(--muted); }
+
+/* The settings index becomes a quiet bento surface. The measured `top` and max-height contracts from the
+   original stylesheet are intentionally left untouched (settings-index.spec.js). */
+#nav {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+}
+
+.idx-filter input {
+  border-radius: 11px;
+  background: var(--panel-2);
+}
+
+/* ==========================================================================
+   Type, cards and controls
+   ========================================================================== */
+h2,
+h3,
+.card h3 {
+  font-family: var(--bento-font-display);
+}
+
+h2 { letter-spacing: -.025em; }
+
+.card {
+  border-radius: var(--bento-radius-card);
+  border-color: var(--line);
+  box-shadow: var(--shadow);
+}
+
+.btn {
+  border-radius: 11px;
+  border-color: var(--line);
+  background: var(--panel);
+  color: var(--text);
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--panel-2);
+  border-color: var(--line-strong);
+}
+
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 9px 22px color-mix(in srgb, var(--accent) 24%, transparent);
+}
+
+.btn.primary:hover:not(:disabled) {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+.btn.sm { border-radius: 9px; }
+
+.btn.danger { color: var(--danger); }
+
+.icon-btn {
+  border-radius: 10px;
+  border-color: var(--line);
+  background: var(--panel);
+  color: var(--muted);
+}
+
+.icon-btn:hover:not(:disabled) {
+  background: var(--panel-2);
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.seg {
+  border-radius: 12px;
+  border-color: var(--line);
+  background: var(--panel-2);
+}
+
+.seg button {
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.seg button:hover:not(.on) {
+  background: var(--panel);
+  color: var(--text);
+}
+
+.seg button.on {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 5px 14px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.switch span { background: var(--track); }
+
+.switch span::after {
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, .24);
+}
+
+.switch input:checked + span { background: var(--accent); }
+
+.pill {
+  border-color: var(--line);
+  background: var(--panel-2);
+  color: var(--muted);
+}
+
+.pill.on { border-color: color-mix(in srgb, var(--ok) 42%, var(--line)); }
+
+input[type=text],
+input[type=number],
+input[type=time],
+input[type=password],
+input[type=url],
+input[type=search],
+input[type=email],
+select,
+textarea {
+  border-color: var(--line);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+input[type=text]:focus,
+input[type=number]:focus,
+input[type=time]:focus,
+input[type=password]:focus,
+input[type=url]:focus,
+input[type=search]:focus,
+input[type=email]:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+input[type=search] { border-radius: 11px; }
+input[type=color] { border-radius: 9px; background: var(--panel-2); }
+
+/* ==========================================================================
+   Pages editor
+   ========================================================================== */
+#pageTabs {
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.ptab {
+  border-radius: 12px;
+  color: var(--muted);
+}
+
+.ptab:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+.ptab.on {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 23%, transparent);
+  font-weight: 650;
+}
+
+.ptab.on .pt-num { color: var(--accent-ink); }
+
+.ptab.on .pt-n {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--accent-ink) 14%, transparent);
+  color: var(--accent-ink);
+}
+
+.pt-n {
+  border: 1px solid var(--line);
+  border-radius: var(--bento-radius-pill);
+  background: var(--panel-2);
+}
+
+.pt-fold {
+  border-top-color: var(--line);
+  background: transparent;
+}
+
+.ptab-list { border-radius: 12px; }
+
+#pageTabs .ptab-list::-webkit-scrollbar { height: 6px; }
+
+#pageTabs .ptab-list::-webkit-scrollbar-thumb {
+  border-radius: var(--bento-radius-pill);
+  background: var(--line-strong);
+}
+
+#pageTabs .ptab-list::-webkit-scrollbar-track { background: transparent; }
+
+/* Preview surfaces: the layout canvas follows the settings page's Bento palette, not the panel theme selected
+   under Display. */
+.phone {
+  background: var(--bento-bezel);
+  border-color: var(--bento-bezel-line);
+  box-shadow: 0 22px 50px rgba(16, 24, 40, .12), inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+
+.canvas {
+  border-radius: 18px;
+  background: var(--bento-canvas);
+}
+
+.canvas .cell { background: var(--bento-cell); }
+
+.canvas .cell.drop-ok {
+  background: color-mix(in srgb, var(--accent) 38%, transparent);
+}
+
+.canvas .cell.drop-no {
+  background: color-mix(in srgb, var(--danger) 30%, transparent);
+}
+
+.wb {
+  border: 1px solid var(--bento-tile-line);
+  border-radius: 13px;
+  background: var(--bento-tile);
+  color: var(--text);
+  box-shadow: 0 3px 10px rgba(16, 24, 40, .06);
+}
+
+.wb small { color: var(--muted); }
+
+.wb.sel {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.preview { background: var(--bento-canvas); }
+
+.mini { background: var(--bento-thumb-bg); }
+.mini span { background: var(--bento-thumb-tile); }
+
+/* The page builder's two side panels use the shared card look. */
+#inspector,
+.pal-card {
+  border-radius: var(--bento-radius-card);
+}
+
+.pal {
+  border-radius: 11px;
+}
+
+.pal:hover {
+  background: var(--panel-2);
+  border-color: var(--line);
+}
+
+.pal-chip {
+  border-radius: var(--bento-radius-pill);
+  border-color: var(--line);
+}
+
+.pal-chip[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* ==========================================================================
+   Shortcuts and templates
+   ========================================================================== */
+.key {
+  border-color: color-mix(in srgb, var(--k, var(--accent)) 30%, var(--line));
+  background: linear-gradient(160deg, color-mix(in srgb, var(--k, var(--accent)) 16%, var(--panel)), var(--panel));
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
+.key .kl { color: var(--text); }
+
+.key.k-tile {
+  border-color: var(--line);
+  background: linear-gradient(160deg, var(--panel-2), var(--panel));
+}
+
+.key.add {
+  border-color: var(--line);
+  background: transparent;
+  color: var(--muted);
+}
+
+.tpl {
+  border-radius: 16px;
+  border-color: var(--line);
+  background: var(--panel-2);
+}
+
+.tpl:hover { border-color: var(--accent); }
+
+.tpl small { color: var(--muted); }
+
+/* ==========================================================================
+   Modals and overlays
+   ========================================================================== */
+.modal-box {
+  border-radius: 22px;
+  border-color: var(--line);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.toast {
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+}
