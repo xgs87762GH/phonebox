@@ -13,6 +13,9 @@ async function show(page, config = {}) {
   }, config);
   await page.goto('/panel/');
   await expect(page.locator('.w-note').first()).toBeVisible();
+  // The default config enables the night schedule before /config answers; wait out that startup state so the
+  // tests behave the same at any wall-clock time.
+  await expect(page.locator('body')).not.toHaveClass(/(^|\s)night($|\s)/);
 }
 
 // a cover in two colours, pink and yellow, handed to the panel as the playing song's artwork
@@ -398,4 +401,21 @@ test('Settings: the level reads and writes the old switch, and a page can choose
   await page.locator('#save').click();
   await expect(page.locator('#save')).toBeDisabled();
   expect((await stored()).pages[0].appearance.artTint).toBe('vivid');
+});
+
+test.describe('a disabled night schedule at night', () => {
+  test.use({ timezoneId: 'UTC', locale: 'en-US' });
+
+  test('the startup night default does not swallow the first key', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-18T02:05:00Z') });
+    await show(page, {
+      display: { idleReturnSec: 0, artTint: true },
+      pages: [
+        { id: 'one', title: 'One', widgets: [{ id: 'n1', type: 'note', x: 0, y: 0, w: 6, h: 6, options: { text: 'One' } }] },
+        { id: 'two', title: 'Two', widgets: [{ id: 'n2', type: 'note', x: 0, y: 0, w: 6, h: 6, options: { text: 'Two' } }] },
+      ],
+    });
+    await page.evaluate(() => window.onAndroidKey('next'));
+    await expect.poll(() => page.locator('#dots i').evaluateAll((d) => d.findIndex((x) => x.classList.contains('on')))).toBe(1);
+  });
 });

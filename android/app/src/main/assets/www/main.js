@@ -4748,7 +4748,8 @@ function reconcileUnreachableNight(now = new Date()) {
 /**
  * Before widgets are built: a timer that ran out while the panel was closed rings during the build, so the night
  * screen must already be on if the schedule says so (nightOn is null at start, and new settings may move the night).
- * Only ever turns night on; tick() keeps the state up to date as before, so the day is unchanged.
+ * Only ever turns night on; a changed config and tick() reconcile the state afterwards, so the night screen shown
+ * from the startup default does not outlive the real settings.
  */
 function nightBeforeBuild() { if ((aodOn || isNight(new Date())) && Date.now() > wakeUntil) setNight(true); }
 
@@ -5219,6 +5220,9 @@ export async function loadConfig() {
         nightBeforeBuild();
         buildLayout();
         applyDisplay();
+        // The startup default enables the night schedule before /config arrives. Apply the real schedule now:
+        // the next tick is up to a second away, and a key pressed in that window would only wake the stale night screen.
+        reconcileUnreachableNight();
       }
       loadWeather();
     }
