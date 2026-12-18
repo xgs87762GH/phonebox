@@ -108,8 +108,6 @@ jobs:
           - { os: windows-11-arm, rid: win-arm64, tfm: net10.0-windows10.0.19041.0 }
           - { os: ubuntu-latest, rid: linux-x64, tfm: net10.0 }
           - { os: ubuntu-24.04-arm, rid: linux-arm64, tfm: net10.0 }
-          - { os: macos-latest, rid: osx-arm64, tfm: net10.0 }
-          - { os: macos-15-intel, rid: osx-x64, tfm: net10.0 }
     runs-on: ${{ matrix.os }}
     permissions:
       contents: read
@@ -238,7 +236,6 @@ jobs:
           subject-path: |
             dist/*.apk
             dist/*.zip
-            dist/*.dmg
             dist/*.exe
       - name: Save the provenance bundle
         env:
@@ -247,10 +244,9 @@ jobs:
       - name: Checksums
         working-directory: dist
         run: |
-          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 11
-          test "$(find . -maxdepth 1 -type f -name '*.zip' | wc -l)" -eq 6
+          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 7
+          test "$(find . -maxdepth 1 -type f -name '*.zip' | wc -l)" -eq 4
           test -f "PhoneBoxAgent-${{ needs.version.outputs.version }}-win-arm64.zip"
-          test "$(find . -maxdepth 1 -type f -name '*.dmg' | wc -l)" -eq 2
           test "$(find . -maxdepth 1 -type f -name '*-setup.exe' | wc -l)" -eq 1
           test "$(find . -maxdepth 1 -type f -name '*.apk' | wc -l)" -eq 1
           sha256sum * > "SHA256SUMS-${{ needs.version.outputs.version }}.txt"
@@ -273,14 +269,6 @@ jobs:
           > [!WARNING]
           > This APK is signed with a throwaway debug key because no Android release signing key was configured.
           > Uninstall the previous app before installing it; future releases signed with another key need the same step.
-          EOF
-          fi
-          if [ -z "$MACOS_P12" ] || [ -z "$MACOS_PASSWORD" ]; then
-            cat >> notes.md <<'EOF'
-
-          > [!WARNING]
-          > The macOS builds use a throwaway signing certificate because no release certificate was configured.
-          > macOS may ask for Accessibility permission again after an update.
           EOF
           fi
           cat >> notes.md <<'EOF'
