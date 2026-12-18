@@ -155,7 +155,7 @@ test('pressing Save twice while a save runs sends one request and keeps the busy
 
 test('a section introduction is measured again after the language changes', async ({ page }) => {
   await page.goto('/settings/#pages');
-  const lead = page.locator('#pages > .lead');
+  const lead = page.locator('#pages .pages-heading > .lead');
   await expect(lead).toHaveClass(/\blong\b/);
   // a short text marks it as not expandable; switching the language puts the full text back
   await lead.evaluate(el => { el.textContent = 'Short.'; fitLeads(); });

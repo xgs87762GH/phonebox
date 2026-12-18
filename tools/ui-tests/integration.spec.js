@@ -526,7 +526,7 @@ test('Apply JSON fills defaults for a partial config instead of breaking the edi
   await expect(page.locator('#jsonErr')).toHaveText('');
   // the fragment has no pages array: defaults keep renderPages working — the empty list still shows its buttons
   await page.locator('a[href="#pages"]').click();
-  await expect(page.locator('#pageTabs button', { hasText: 'New page' })).toBeVisible();
+  await expect(page.locator('#pageActions button', { hasText: 'New page' })).toBeVisible();
   // and the form keeps answering: the night screen slider read its (defaulted) section without throwing
   await page.locator('a[href="#general"]').click();
   await expect(page.locator('#nbv')).toHaveText('2%'); // the agent's NightConfig default, not NaN%

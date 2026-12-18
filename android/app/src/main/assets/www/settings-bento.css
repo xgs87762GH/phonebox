@@ -325,12 +325,14 @@ input[type=color] { border-radius: 9px; background: var(--panel-2); }
    Pages editor
    ========================================================================== */
 #pageTabs {
-  padding: 8px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--panel);
-  box-shadow: var(--shadow);
+  min-width: 0;
 }
+
+.pages-heading .kicker {
+  color: var(--muted);
+}
+
+.pages-head-actions .btn { min-height: 34px; }
 
 .ptab {
   border-radius: 12px;
@@ -371,14 +373,9 @@ input[type=color] { border-radius: 9px; background: var(--panel-2); }
 
 .ptab-list { border-radius: 12px; }
 
-#pageTabs .ptab-list::-webkit-scrollbar { height: 6px; }
+#pageTabs .ptab-list { scrollbar-width: none; }
 
-#pageTabs .ptab-list::-webkit-scrollbar-thumb {
-  border-radius: var(--bento-radius-pill);
-  background: var(--line-strong);
-}
-
-#pageTabs .ptab-list::-webkit-scrollbar-track { background: transparent; }
+#pageTabs .ptab-list::-webkit-scrollbar { display: none; }
 
 /* Preview surfaces: the layout canvas follows the settings page's Bento palette, not the panel theme selected
    under Display. */
@@ -423,11 +420,10 @@ input[type=color] { border-radius: 9px; background: var(--panel-2); }
 .mini { background: var(--bento-thumb-bg); }
 .mini span { background: var(--bento-thumb-tile); }
 
-/* The page builder's two side panels use the shared card look. */
-#inspector,
-.pal-card {
-  border-radius: var(--bento-radius-card);
-}
+/* The page builder's right rail is one card with two tabs; the inner panels are plain. */
+#peRest { border-radius: var(--bento-radius-card); }
+
+.pe-rail-tab { border-radius: 8px 8px 0 0; }
 
 .pal {
   border-radius: 11px;

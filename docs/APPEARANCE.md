@@ -187,7 +187,8 @@ keep their existing light/dark behaviour.
 - **Follow system:** the system option follows Bento light or Bento dark. **Default**, **White** and the other themes
   stay available as explicit choices.
 - **Settings:** the settings page uses the same design tokens in its light and dark palettes. On Pages, the page
-  chips run across the top and the inspector and widget list are stacked in a right-hand rail.
+  chips run across the top, the page actions sit in the heading, and the inspector and widget library share a
+  right-hand rail as **Properties** and **Widget library** tabs.
 - **Share a tab:** the agent's Share a tab page uses the same tokens in its light and dark palettes.
 
 ## Wallpaper

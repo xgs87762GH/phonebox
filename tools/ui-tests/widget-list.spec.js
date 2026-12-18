@@ -19,7 +19,11 @@ async function open(page, { pages = [PAGE], language = 'en', screen = 'phone', r
 }
 
 const names = (page) => page.locator('#palette .pal b').allTextContents();
-const search = async (page, text) => { await page.locator('#palSearch').fill(text); };
+const search = async (page, text) => {
+  // Adding with a mouse click opens the new widget's settings; come back to the library before the next search.
+  await page.locator('#rail-tab-library').click();
+  await page.locator('#palSearch').fill(text);
+};
 const chip = (page, name) => page.locator('#palChips .pal-chip', { hasText: name });
 const placed = (page) => page.evaluate(() => cfg.pages[0].widgets.map((w) => ({ type: w.type, x: w.x, y: w.y, w: w.w, h: w.h, upright: w.upright })));
 const def = (page, type) => page.evaluate((type) => { const d = catalog.widgets.find((w) => w.type === type); return { w: d.w, h: d.h, minW: d.minW, minH: d.minH }; }, type);

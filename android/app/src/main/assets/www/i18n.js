@@ -18052,6 +18052,42 @@
     CATALOG[lang] = { ...CATALOG[lang], Cline: 'Cline' };
   }
 
+  // The two tabs of the Pages editor's right-hand rail. They use their own keys so the
+  // inspector and the widget library read as a pair in every interface language.
+  const railLabels = {
+    en: ['Properties', 'Widget library'],
+    tr: ['Özellikler', 'Widget kitaplığı'],
+    de: ['Eigenschaften', 'Widget-Bibliothek'],
+    fr: ['Propriétés', 'Bibliothèque de widgets'],
+    es: ['Propiedades', 'Biblioteca de widgets'],
+    it: ['Proprietà', 'Libreria widget'],
+    pt: ['Propriedades', 'Biblioteca de widgets'],
+    'pt-BR': ['Propriedades', 'Biblioteca de widgets'],
+    ro: ['Proprietăți', 'Bibliotecă de widgeturi'],
+    nl: ['Eigenschappen', 'Widgetbibliotheek'],
+    pl: ['Właściwości', 'Biblioteka widżetów'],
+    ru: ['Свойства', 'Библиотека виджетов'],
+    el: ['Ιδιότητες', 'Βιβλιοθήκη widget'],
+    vi: ['Thuộc tính', 'Thư viện tiện ích'],
+    zh: ['属性', '组件库'],
+    ja: ['プロパティ', 'ウィジェットライブラリ'],
+    ko: ['속성', '위젯 라이브러리'],
+    id: ['Properti', 'Pustaka widget'],
+    th: ['คุณสมบัติ', 'คลังวิดเจ็ต'],
+    uk: ['Властивості', 'Бібліотека віджетів'],
+    hi: ['गुण', 'विजेट लाइब्रेरी'],
+    cs: ['Vlastnosti', 'Knihovna widgetů'],
+    ar: ['الخصائص', 'مكتبة الأدوات'],
+    fa: ['ویژگی‌ها', 'کتابخانهٔ ابزارک‌ها'],
+    'zh-Hant': ['屬性', '小工具庫'],
+  };
+  for (const [lang, [properties, library]] of Object.entries(railLabels)) {
+    STRINGS[lang] = Object.assign(STRINGS[lang] || {}, {
+      's.js.railProperties': properties,
+      's.js.railLibrary': library,
+    });
+  }
+
   window.PhoneBoxI18n = Object.freeze({
     LANGUAGES,
     STRINGS,

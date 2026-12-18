@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Settings › Pages: the editor matches the Daylight Bento preview**: the page heading carries the Export, Import and New page actions, the page chips run in a strip below it, the page header, toolbar and canvas share one editor card, and the inspector and widget library share the right-hand rail as **Properties** and **Widget library** tabs. Clicking a library entry opens the new widget's settings; adding with Enter or a drag keeps the library and its search focus open for the next widget. The two-column layout now starts at 1024 px and stacks at 980 px; below 760 px the heading and actions stack without the tall flex gap that pushed the editor down the page. Translated into all 25 languages.
+
 ## 0.11.8 — 2026-12-18
 
 - **Daylight Bento redesign**: the settings page, the phone/browser panel and the Share a tab page use a new light and dark Bento surface set. Bento is the default for new configurations and Follow system picks Bento light or dark; saved legacy themes stay as they are. Cards get larger rounded corners and soft shadows, page dots sit in a floating dock, and shortcut keys get softer rounded surfaces. Bento's blue accent is used unless another accent colour is chosen. In **Pages** the page chips run across the top of the editor and the inspector and widget list are stacked in a right-hand rail; the page help text follows those positions in all 25 languages.

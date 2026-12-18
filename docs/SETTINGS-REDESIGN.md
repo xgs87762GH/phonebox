@@ -174,9 +174,9 @@ look" adds pages, so it must never delete or duplicate one. Tests: seed `pb-demo
 
 ### PR 3. The editor's layout (M, 2-3 days) [done]
 
-> **Later change (Daylight Bento):** the Pages editor now has a horizontal page strip across the top and stacks the
-> inspector and widget list in a right-hand rail. The PR 3 measurements and layout notes below are historical; see
-> `GUIDE.md` for the current editor.
+> **Later change (Daylight Bento):** the Pages editor now has a horizontal page strip across the top, the page actions
+> in the heading, and one right-hand rail whose **Properties** and **Widget library** tabs switch the inspector and
+> widget list. The PR 3 measurements and layout notes below are historical; see `GUIDE.md` for the current editor.
 
 Scope: reorder, not rebuild. Keep the page tabs and the stage bar; put the canvas first, then the inspector and the
 widget list side by side (the list sticky with its own scroll, so it is visible while the canvas is); fold the page head

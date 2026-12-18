@@ -166,9 +166,9 @@ test('the settings page loads the Bento surface and keeps its light/dark tokens'
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/settings/#pages');
   await expect(page.locator('link[href*="settings-bento.css"]')).toHaveCount(1);
-  await expect(page.locator('#palCard')).toBeVisible();
+  await expect(page.locator('#peRest')).toBeVisible();
   const light = await page.evaluate(() => {
-    const card = document.querySelector('#palCard');
+    const card = document.querySelector('#peRest');
     return {
       accent: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),
       cardBg: getComputedStyle(card).backgroundColor,
@@ -183,9 +183,9 @@ test('the settings page loads the Bento surface and keeps its light/dark tokens'
 
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.reload();
-  await expect(page.locator('#palCard')).toBeVisible();
+  await expect(page.locator('#peRest')).toBeVisible();
   const dark = await page.evaluate(() => {
-    const card = document.querySelector('#palCard');
+    const card = document.querySelector('#peRest');
     return {
       accent: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),
       cardBg: getComputedStyle(card).backgroundColor,

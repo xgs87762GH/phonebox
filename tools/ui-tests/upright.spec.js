@@ -491,9 +491,9 @@ test('the Android bridge still receives each saved orientation preference', asyn
 test('page export and import keep both arrangements and the preview works without a connected device', async ({ page }) => {
   const mixed = { ...OWN, widgets: OWN.widgets.map((w, i) => ({ ...w, landscapeHidden: i === 1 })) };
   await openUpright(page, [AUTO, mixed]);
-  const sidebar = page.locator('#pageTabs');
+  const actions = page.locator('#pageActions');
   const download = page.waitForEvent('download');
-  await sidebar.getByRole('button', { name: 'Export', exact: true }).click();
+  await actions.getByRole('button', { name: 'Export', exact: true }).click();
   const file = await (await download).path();
   const exported = JSON.parse(await readFile(file, 'utf8'));
   expect(exported.pages[1].widgets[1]).toMatchObject({ landscapeHidden: true, upright: { x: 0, y: 4, w: 6, h: 8 } });
@@ -501,14 +501,14 @@ test('page export and import keep both arrangements and the preview works withou
   // gone before the import, so the checks below see the import put them back
   await page.evaluate(() => { delete cfg.pages[1].widgets[1].upright; delete cfg.pages[1].widgets[1].landscapeHidden; });
   const chooser = page.waitForEvent('filechooser');
-  await sidebar.getByRole('button', { name: 'Import', exact: true }).click();
+  await actions.getByRole('button', { name: 'Import', exact: true }).click();
   page.once('dialog', (dialog) => dialog.accept());
   await (await chooser).setFiles({ name: 'pages.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(exported)) });
   await expect(page.locator('#save')).toBeEnabled();
   expect(await page.evaluate(() => cfg.pages[1].widgets[1].upright)).toEqual(mixed.widgets[1].upright);
   expect(await page.evaluate(() => cfg.pages[1].widgets[1].landscapeHidden)).toBe(true);
 
-  await sidebar.getByText('Games', { exact: true }).last().click();
+  await page.locator('#pageTabs').getByText('Games', { exact: true }).last().click();
   const preview = page.frameLocator('#previewBox iframe').locator('.page').filter({ hasText: /Library|Shortcuts/ });
   await page.locator('#stageSeg [data-v="live"]').click();
   await expect(preview.last().locator('.w-note')).toHaveText('Shortcuts');
